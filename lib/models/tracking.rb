@@ -466,6 +466,32 @@ module Xenqu
                   data
                end
 
+               # True when every segment of the path exists on the form data.
+               # resolve_path returns nil for both "missing" and "present but empty";
+               # this tells them apart without making resolve_path raise.
+               # Non-leaf segments follow 'children' (as resolve_path does); a leaf
+               # key that exists is present even when its value is nil.
+               def path_present?( hash, path )
+                  return false if hash.nil?
+
+                  path = [path] unless path.is_a?( Array )
+                  return false if path.empty?
+
+                  ptr = hash
+                  last = path.length - 1
+                  path.each_with_index do |p,i|
+                     return false unless ptr.is_a?( Hash ) && ptr.has_key?( p )
+
+                     if i < last
+                        node = ptr[p]
+                        return false if node.nil?
+                        ptr = ( node.is_a?( Hash ) && node['children'] ) || node
+                     end
+                  end
+
+                  true
+               end
+
                def to_mongo( data )
                   data.nil? ? nil : data.to_hash
                end
